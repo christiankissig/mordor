@@ -1,0 +1,32 @@
+// CoRR2 (readers disagree) with relaxed accesses.
+//
+// rmm-zoo edge: sMRD strictly stronger than RA; sMRD incomparable with SRA.
+// Source: the coherence shape CoRR2 (Alglave, Maranget & Tautschnig, TOPLAS
+//         2014); RA, SRA and WRA as Lahav & Boker, TOPLAS 2022, Table 1.
+//
+// Two writers, two readers, and the readers see the writes in opposite orders.
+// RC11's coherence orders the writes in mo and forbids one reader from going
+// against it. With relaxed accesses no rf synchronises, so RA's hb is po and
+// neither write is hb-before a read: RA, SRA and WRA allow it.
+// CoRR2+rel+acq is the same program with synchronising accesses.
+//
+// Asserted below, by source:
+//   the models' definitions:
+//     sMRD forbids. Its coherence axiom is RC11's.
+//     RC11 forbids. hb;eco is irreflexive for relaxed accesses too.
+//     RA, SRA and WRA allow. A relaxed rf does not synchronise.
+x := 0;
+{
+  x.store(1, rlx)
+} ||| {
+  x.store(2, rlx)
+} ||| {
+  r1 := x.load(rlx);
+  r2 := x.load(rlx)
+} ||| {
+  r3 := x.load(rlx);
+  r4 := x.load(rlx)
+}
+%%
+allow (r1 = 1 && r2 = 2 && r3 = 2 && r4 = 1) [RA, SRA, WRA]
+forbid (r1 = 1 && r2 = 2 && r3 = 2 && r4 = 1) [sMRD, RC11]

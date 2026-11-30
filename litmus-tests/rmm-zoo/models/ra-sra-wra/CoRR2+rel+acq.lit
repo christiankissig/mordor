@@ -1,0 +1,34 @@
+// CoRR2 (readers disagree) in the release-acquire fragment.
+//
+// rmm-zoo edge: RA strictly stronger than WRA.
+// Source: the coherence shape CoRR2 (Alglave, Maranget & Tautschnig, TOPLAS
+//         2014); RA, SRA and WRA as Lahav & Boker, TOPLAS 2022, Table 1.
+//
+// Each reader's first read synchronises with the write it reads, so that write
+// is hb-before the reader's second read. RA's read-coherence then orders the
+// two writes one way for the first reader and the other way for the second,
+// and no single mo satisfies both: RA and SRA forbid it, as do RC11 and sMRD.
+// WRA has no mo, and weak-read-coherence needs a write hb-between the read and
+// the write it reads, which neither write is: WRA allows it.
+//
+// Asserted below, by source:
+//   the models' definitions:
+//     sMRD forbids. Its coherence axiom is RC11's.
+//     RC11 forbids. hb;eco is irreflexive.
+//     RA and SRA forbid. Read-coherence under one mo.
+//     WRA allows. No write lies hb-between either read and its source.
+x := 0;
+{
+  x.store(1, rel)
+} ||| {
+  x.store(2, rel)
+} ||| {
+  r1 := x.load(acq);
+  r2 := x.load(acq)
+} ||| {
+  r3 := x.load(acq);
+  r4 := x.load(acq)
+}
+%%
+allow (r1 = 1 && r2 = 2 && r3 = 2 && r4 = 1) [WRA]
+forbid (r1 = 1 && r2 = 2 && r3 = 2 && r4 = 1) [sMRD, RC11, RA, SRA]
