@@ -200,7 +200,7 @@ and C++20 verdicts and compares them with herd7 in its own README.
 | Directory | Shapes |
 |---|---|
 | `sc-tso/` | SB, with fences and with CAS; IRIW |
-| `ra-sra-wra/` | 2+2W, WW, SF, Oscillating and MP over release and acquire; two CASes |
+| `ra-sra-wra/` | 2+2W, WW, SF, Oscillating, MP, LB, SB and CoRR2 over release and acquire; two CASes; CoRR, CoRR2, LB and fenced MP over relaxed accesses, where sMRD and RC11 part from RA, SRA and WRA |
 | `rc11-rc17/` | the zoo's release-sequence witness; LB; use-after-free |
 | `cpp-release-sequences/` | the C++11/17/20 release-sequence family, with data races as undefined behaviour |
 | `cpp-thin-air/` | load buffering through data dependencies, which only C11, C++17 and C++20 allow |

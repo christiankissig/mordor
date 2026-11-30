@@ -11,6 +11,7 @@ verdict: valid
   holds allow (((r0 = 1) && (r1 = 1))) [slow]
   holds allow (((r0 = 1) && (r1 = 1))) [local]
   holds allow (((r0 = 1) && (r1 = 1))) [mw]
+  holds allow (((r0 = 1) && (r1 = 1))) [smrd]
   holds forbid (((r0 = 1) && (r1 = 1))) [sc]
   holds forbid (((r0 = 1) && (r1 = 1))) [vbd]
   holds forbid (((r0 = 1) && (r1 = 1))) [tso]

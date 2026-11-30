@@ -4,6 +4,7 @@
 //
 // Asserted below, by source:
 //   the models' definitions:
+//     sMRD forbids. Its atomicity axiom is RC11's, which forbids it.
 //     SC forbids. Two RMWs read the same write, which RMW atomicity forbids.
 //     VbD forbids. Two RMWs read the same write, which RMW atomicity forbids.
 //     TSO forbids. Two RMWs read the same write, which RMW atomicity forbids.
@@ -33,4 +34,4 @@ x := 0;
 %%
 allow (r0 = 1 && r1 = 1) [Coherence, CC]
 forbid (r0 = 1 && r1 = 1) [SC, VbD, TSO, x86-TSO, ClightTSO, RC11, RC11z, RA,
-                           SRA, WRA]
+                           SRA, WRA, sMRD]

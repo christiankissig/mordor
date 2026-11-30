@@ -1,0 +1,24 @@
+// Store buffering in the release-acquire fragment -- positive control.
+//
+// Source: SB (Alglave, Maranget & Tautschnig, TOPLAS 2014); RA, SRA and WRA as
+//         Lahav & Boker, TOPLAS 2022, Table 1.
+//
+// Both reads see the initial values. Release and acquire give no order from a
+// write to a later read of another location, so every model here allows it;
+// only SC orders forbid it.
+//
+// Asserted below, by source:
+//   the models' definitions:
+//     sMRD, RC11, RA, SRA and WRA allow. hb is po; no coherence axiom applies.
+x := 0;
+y := 0;
+{
+  x.store(1, rel);
+  r1 := y.load(acq)
+} ||| {
+  y.store(1, rel);
+  r2 := x.load(acq)
+}
+%%
+allow (r1 = 0 && r2 = 0) [sMRD, RC11, RA, SRA, WRA]
+forbid (r1 = 0 && r2 = 0) [SC]

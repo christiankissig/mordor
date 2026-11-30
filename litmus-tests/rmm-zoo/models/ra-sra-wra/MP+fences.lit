@@ -1,0 +1,31 @@
+// Message passing through release and acquire fences.
+//
+// rmm-zoo edge: sMRD strictly stronger than RA.
+// Source: RC11's fence synchronisation (Lahav, Vafeiadis, Kang, Hur & Dreyer,
+//         PLDI 2017); RA, SRA and WRA as Lahav & Boker, TOPLAS 2022, Table 1.
+//
+// The flag accesses are relaxed; the release and acquire fences around them
+// synchronise under RC11 and sMRD, so W(x,1) happens-before the read of x and
+// reading x = 0 breaks coherence. RA, SRA and WRA have no fences: their sw
+// relates release writes to acquire reads only, so here hb is po and the
+// outcome is allowed.
+//
+// Asserted below, by source:
+//   the models' definitions:
+//     sMRD forbids. Its fences synchronise as RC11's.
+//     RC11 forbids. The fences synchronise.
+//     RA, SRA and WRA allow. Fences do not synchronise.
+x := 0;
+y := 0;
+{
+  x.store(1, rlx);
+  fence(rel);
+  y.store(1, rlx)
+} ||| {
+  r1 := y.load(rlx);
+  fence(acq);
+  r2 := x.load(rlx)
+}
+%%
+allow (r1 = 1 && r2 = 0) [RA, SRA, WRA]
+forbid (r1 = 1 && r2 = 0) [sMRD, RC11]

@@ -1,0 +1,28 @@
+// Load buffering with relaxed accesses.
+//
+// Source: LB (Alglave, Maranget & Tautschnig, TOPLAS 2014); RA, SRA and WRA as
+//         Lahav & Boker, TOPLAS 2022, Table 1.
+//
+// Each thread reads the other's write, which program order puts after the
+// read. RC11 forbids it by acyclic(po u rf). sMRD's no-thin-air axiom is over
+// dependencies, not po, and neither write depends on the read before it: sMRD
+// allows it. RA, SRA and WRA have no no-thin-air axiom, and a relaxed rf adds
+// nothing to hb: they allow it.
+//
+// Asserted below, by source:
+//   the models' definitions:
+//     sMRD allows. No dependency from either read to the write after it.
+//     RC11 forbids. po u rf is cyclic.
+//     RA, SRA and WRA allow. A relaxed rf does not synchronise.
+x := 0;
+y := 0;
+{
+  r1 := y.load(rlx);
+  x.store(1, rlx)
+} ||| {
+  r2 := x.load(rlx);
+  y.store(1, rlx)
+}
+%%
+allow (r1 = 1 && r2 = 1) [sMRD, RA, SRA, WRA]
+forbid (r1 = 1 && r2 = 1) [RC11]

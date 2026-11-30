@@ -1,0 +1,24 @@
+// Load buffering in the release-acquire fragment -- negative control.
+//
+// Source: LB (Alglave, Maranget & Tautschnig, TOPLAS 2014); RA, SRA and WRA as
+//         Lahav & Boker, TOPLAS 2022, Table 1.
+//
+// Each rf is a synchronises-with edge, so po and sw close a cycle in hb, which
+// every model here forbids by irreflexive hb (RC11 and sMRD through their
+// coherence axiom).
+//
+// Asserted below, by source:
+//   the models' definitions:
+//     sMRD and RC11 forbid. hb is cyclic.
+//     RA, SRA and WRA forbid. irreflexive hb.
+x := 0;
+y := 0;
+{
+  r1 := y.load(acq);
+  x.store(1, rel)
+} ||| {
+  r2 := x.load(acq);
+  y.store(1, rel)
+}
+%%
+forbid (r1 = 1 && r2 = 1) [sMRD, RC11, RA, SRA, WRA]

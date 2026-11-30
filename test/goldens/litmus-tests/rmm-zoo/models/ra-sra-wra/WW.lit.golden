@@ -15,6 +15,7 @@ verdict: valid
   holds forbid (((r0 = 2) && (r1 = 1))) [ra]
   holds forbid (((r0 = 2) && (r1 = 1))) [sra]
   holds forbid (((r0 = 2) && (r1 = 1))) [pc]
+  holds forbid (((r0 = 2) && (r1 = 1))) [smrd]
 executions: 4
 --- execution 0 ---
 E: 0=t-:I@ 1=t-:T@ 2=t-:T@ 3=t0:W@x 4=t1:W@x 5=t1:R@x 6=t2:W@x 7=t2:R@x
