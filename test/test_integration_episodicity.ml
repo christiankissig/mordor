@@ -801,10 +801,15 @@ let test_specifications =
       "Michael-Scott queue dequeue without helping - episodic";
   ]
 
-(* Nothing skipped.
+(* Skipped where MORDOR_EPISODICITY_SKIP says.
 
-   hp-1 and rcu-1 were held out while their episodicity analysis did not
-   finish. Both run now, and every fixture in the directory is checked:
+   It lists, separated by commas or blanks, prefixes of the file names of the
+   programs to skip: [rcu,hp] skips rcu-1, hp-1 and thread_local/rcu-2-inc*.
+   Unset or empty, nothing is skipped. CI sets it to [rcu,hp]
+   (integration-suite.yml): those programs take minutes on a runner.
+
+   hp-1 and rcu-1 were once held out while their episodicity analysis did not
+   finish. Both finish now:
 
      rcu-1     31 events   1.0 s   1 loop,  episodic
      hp-1      90 events    24 s   2 loops, both episodic
@@ -815,10 +820,21 @@ let test_specifications =
    flag clear and the hazard pointer clear -- which has been folded back into
    the files the paper cites by name.
 
-   A run that stops finishing now fails its own test after
+   A run that stops finishing fails its own test after
    MORDOR_EPISODICITY_TIMEOUT seconds instead of hanging the suite, so a fixture
    whose analysis regresses costs one red test rather than a wedged CI job. *)
-let disabled_files = []
+let skipped_prefixes =
+  match Sys.getenv_opt "MORDOR_EPISODICITY_SKIP" with
+  | None -> []
+  | Some s ->
+      String.split_on_char ',' s
+      |> List.concat_map (String.split_on_char ' ')
+      |> List.map String.trim
+      |> List.filter (( <> ) "")
+
+let is_skipped filepath =
+  let base = Filename.basename filepath in
+    List.exists (fun prefix -> String.starts_with ~prefix base) skipped_prefixes
 
 (* Test that checks episodicity analysis with expected results *)
 let test_episodicity_spec spec () =
@@ -991,10 +1007,7 @@ let spec_test_cases =
   (* Only create tests if files actually exist *)
   List.filter_map
     (fun spec ->
-      if
-        Sys.file_exists spec.filepath
-        && not (List.mem spec.filepath disabled_files)
-      then
+      if Sys.file_exists spec.filepath && not (is_skipped spec.filepath) then
         Some
           (let test_name =
              Printf.sprintf "%s - %s" spec.filepath spec.description
@@ -1016,8 +1029,7 @@ let litmus_test_cases =
   let additional_files =
     List.filter
       (fun filepath ->
-        (not (List.mem filepath spec_files))
-        && not (List.mem filepath disabled_files)
+        (not (List.mem filepath spec_files)) && not (is_skipped filepath)
       )
       files
     |> List.sort compare
