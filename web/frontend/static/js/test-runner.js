@@ -38,7 +38,7 @@ class TestRunner {
                     <button class="test-close" id="close-test-runner">&times;</button>
                 </div>
                 <div class="test-toolbar">
-                    <button class="btn-primary" id="run-all-tests">▶ Run All Tests</button>
+                    <button class="btn-primary" id="run-all-tests">▶ Run All Litmus Tests</button>
                     <button class="btn-secondary" id="refresh-tests">🔄 Refresh</button>
                     <button class="btn-secondary" id="clear-results">🗑️ Clear Results</button>
                     <button class="btn-secondary" id="view-summary" style="display: none;">📊 View Summary</button>
@@ -62,7 +62,7 @@ class TestRunner {
                         <div id="test-overview" class="test-view active">
                             <div class="test-welcome">
                                 <h3>Welcome to Test Runner</h3>
-                                <p>Select a test from the list to view details or run all tests.</p>
+                                <p>Select a test from the list to view details, or run all litmus tests.</p>
                             </div>
                         </div>
                         <div id="test-detail" class="test-view">
@@ -396,15 +396,13 @@ class TestRunner {
         runBtn.disabled = true;
         runBtn.textContent = '⟳ Running...';
 
+        // Litmus tests only: the episodicity tests take minutes each.
         for (const test of this.litmusTests) {
             await this.runTest(test, 'litmus', false);
         }
-        for (const test of this.episodicityTests) {
-            await this.runTest(test, 'episodicity', false);
-        }
 
         runBtn.disabled = false;
-        runBtn.textContent = '▶ Run All Tests';
+        runBtn.textContent = '▶ Run All Litmus Tests';
         this.showOverview();
     }
 
@@ -562,7 +560,7 @@ class TestRunner {
                 <div class="test-welcome">
                     <h3>Welcome to Test Runner</h3>
                     <p>You have ${this.litmusTests.length} litmus test(s) and ${this.episodicityTests.length} episodicity test(s) available.</p>
-                    <p>Click "Run All Tests" or select individual tests to run.</p>
+                    <p>Click "Run All Litmus Tests" or select individual tests to run.</p>
                 </div>
             `;
             return;
