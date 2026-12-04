@@ -105,8 +105,10 @@ jobs:
         run: opam exec -- dune build
       
       - name: Run ${{ inputs.name }}
-        # hp-1.lit takes 200-300 s on CI runners; the test's default of 300 s
-        # makes it flaky.
+        # The rcu and hazard-pointer programs take minutes on a runner (hp-1
+        # 200-300 s), so CI skips them; run them locally. The timeout stays
+        # above the test's default of 300 s for the slowest that remain.
         env:
+          MORDOR_EPISODICITY_SKIP: "rcu,hp"
           MORDOR_EPISODICITY_TIMEOUT: "900"
         run: opam exec -- dune exec test/test_integration.exe -- test "${{ inputs.suite }}"
