@@ -10,13 +10,15 @@
 // then null.
 (function () {
   const base = self.location.href.replace(/\/[^/]*$/, '');
+  // The page's ?v= (wasm/static.sh), so a new page never gets an old build.
+  const version = self.location.search;
   const waiting = [];
   self.onmessage = (event) => waiting.push(event);
   importScripts(base + '/z3_shim.js');
   self
     .loadZ3(base)
     .then(() => {
-      importScripts(base + '/worker.bc.js');
+      importScripts(base + '/worker.bc.js' + version);
       waiting.forEach((event) => self.onmessage(event));
     })
     .catch((e) => {
