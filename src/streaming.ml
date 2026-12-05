@@ -277,9 +277,11 @@ type request = {
 }
 
 (** [request_of_json json] reads a request as the [/api/*/stream] bodies have
-    it: [program], [loop_semantics], [steps], [memory_model] and
-    [compare_models]. An unknown model is not an error here: it is reported on
-    the stream, as any other error is. *)
+    it: [program], [loop_semantics], [steps], [memory_model], [compare_models]
+    and [allow_non_buechi] (a boolean, false when absent: accept expressions
+    outside Büchi arithmetic with a warning, as the CLI's [--allow-non-buechi]).
+    An unknown model is not an error here: it is reported on the stream, as any
+    other error is. *)
 let request_of_json json =
   let get_field key =
     match json with
@@ -315,7 +317,15 @@ let request_of_json json =
 
   (* No model is applied before parsing: [select_models] needs to see what the
      test itself states. *)
-  let options = { default_options with loop_semantics; step_counter } in
+  let allow_non_buechi =
+    match json with
+    | `Assoc fields ->
+        List.assoc_opt "allow_non_buechi" fields = Some (`Bool true)
+    | _ -> false
+  in
+  let options =
+    { default_options with loop_semantics; step_counter; allow_non_buechi }
+  in
     { program; options; step_counter; models }
 
 let status_message status =

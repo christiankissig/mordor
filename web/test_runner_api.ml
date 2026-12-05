@@ -118,10 +118,15 @@ let parse_verification_output output_lines =
   in
     process_lines result output_lines
 
-(* Execute CLI command and capture result *)
+(* Execute CLI command and capture result.
+
+   Expressions outside Büchi arithmetic are allowed, with a warning, as the
+   integration suite and the goldens run the corpus: a few litmus tests multiply
+   two unknowns on purpose (src/buechi.ml). *)
 let run_cli_on_file filepath =
   let cmd =
-    Printf.sprintf "%s run --single \"%s\" 2>&1" cli_executable filepath
+    Printf.sprintf "%s run --single \"%s\" --allow-non-buechi 2>&1"
+      cli_executable filepath
   in
   let ic = Unix.open_process_in cmd in
   let output = ref [] in

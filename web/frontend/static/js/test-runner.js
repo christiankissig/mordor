@@ -49,6 +49,15 @@ class TestRunner {
                         <span id="test-running" class="stat-running">0 running</span>
                     </div>
                 </div>
+                <p class="test-note">
+                    Litmus tests run with expressions outside <strong>Büchi arithmetic</strong> allowed.
+                    MoRDor asks an SMT solver whether locations alias, whether branch conditions can hold and whether
+                    justifications are satisfiable. Over addition, comparison, bitwise operations and multiplication by a
+                    constant (Büchi arithmetic) these questions are decidable. A product of two unknowns, or division by
+                    one, can encode polynomial equations over the naturals, which are undecidable in general: the solver
+                    may then answer <em>unknown</em> or not finish. A few litmus tests multiply two unknowns on purpose;
+                    they run with a warning where the editor's runs stop with an error.
+                </p>
                 <div class="test-content">
                     <div class="test-sidebar">
                         <div class="test-search">
