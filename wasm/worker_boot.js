@@ -11,7 +11,7 @@
 (function () {
   const base = self.location.href.replace(/\/[^/]*$/, '');
   // The page's ?v= (wasm/static.sh), so a new page never gets an old build.
-  const version = self.location.search;
+  const version = self.location.search || '';
   const waiting = [];
   self.onmessage = (event) => waiting.push(event);
   importScripts(base + '/z3_shim.js');
