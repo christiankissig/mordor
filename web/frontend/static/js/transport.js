@@ -181,7 +181,12 @@
       const { source } = await getJSON('/api/tests/source?test=' + encodeURIComponent(path));
       const messages = [];
       const pipeline = kind === 'episodicity' ? 'episodicity' : 'assertions';
-      await stream(`/api/${pipeline}/stream`, { program: source }, (m) => messages.push(m));
+      // Litmus tests allow expressions outside Büchi arithmetic, as the
+      // server's test runner does (test_runner_api.ml).
+      const body = kind === 'episodicity'
+        ? { program: source }
+        : { program: source, allow_non_buechi: true };
+      await stream(`/api/${pipeline}/stream`, body, (m) => messages.push(m));
       const error = messages.find((m) => m.type === 'error');
       const lines = messages
         .filter((m) => m.type === 'error' || 'valid' in m || m.type === 'complete')

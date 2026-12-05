@@ -629,7 +629,7 @@
                     <li>Click a test for its output and source, each with 📋 Copy. <strong>📝 Load in Editor</strong> puts the source in the editor and selects the matching action.</li>
                     <li><strong>🔄 Refresh</strong> reloads the lists, <strong>🗑️ Clear Results</strong> forgets results, and <strong>📊 View Summary</strong> returns to the overview of results.</li>
                 </ul>
-                <p>The test runner runs each test under the model its assertion names, not the settings.</p>
+                <p>The test runner runs each test under the model its assertion names, not the settings. It runs litmus tests with expressions outside Büchi arithmetic allowed, as <code>--allow-non-buechi</code> does: the questions MoRDor puts to the solver are decidable over addition, comparisons, bitwise operations and multiplication by a constant, but a product of two unknowns, or division by one, can make them undecidable. A few litmus tests multiply two unknowns on purpose; the test runner runs them with a warning, where a run from the editor stops with an error.</p>
 
                 <h3 id="ui-log">Log</h3>
                 <p>The log at the bottom of the page records each step of a run as it arrives: the stages, the executions received, per-model counts when models are compared, and settings changes. Errors are shown in red: a program that does not parse, a model name MoRDor does not know, a failure anywhere in the pipeline, or a run that ended without completing.</p>
